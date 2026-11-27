@@ -71,16 +71,29 @@ services:
       - HEARTBEAT_INTERVAL_MS=15000
       - MAX_RETRIES=1
     restart: unless-stopped
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080" # private backend: reachable only from this host
+    environment:
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-local-only-change-me}
+      - SEARXNG_BASE_URL=http://127.0.0.1:8888/
+    volumes:
+      - ./mcp-services/web-search/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    cap_drop: [ALL]
+    mem_limit: 512m
   web-search-mcp:
     build:
       context: ./mcp-services/web-search
     container_name: web-search-mcp
+    depends_on:
+      - searxng
     environment:
       - MCP_HOST=0.0.0.0
       - MCP_PORT=5005
-      - BROWSER_HEADLESS=true
-      - MAX_BROWSERS=2
-      - DEFAULT_TIMEOUT=6000
+      - SEARXNG_URL=http://127.0.0.1:8888
     restart: unless-stopped
     network_mode: host
-
+    mem_limit: 256m

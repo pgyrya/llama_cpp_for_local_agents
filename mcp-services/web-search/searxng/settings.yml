@@ -1,0 +1,30 @@
+# SearXNG settings for the web-search MCP backend (private, single-user).
+# Everything not listed here keeps SearXNG's defaults.
+use_default_settings: true
+
+general:
+  instance_name: "local-search"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+  formats:
+    - html
+    - json        # required: the MCP server calls /search?format=json
+
+server:
+  # Overridden by the SEARXNG_SECRET env var set in docker-compose.yml.
+  secret_key: "overridden-by-env"
+  # Bot limiter needs Valkey/Redis; unnecessary for a private instance
+  # that is only published on 127.0.0.1.
+  limiter: false
+  image_proxy: false
+
+outgoing:
+  # Keep tool calls snappy: a slow engine is dropped, not waited for.
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+  pool_connections: 20
+  pool_maxsize: 5

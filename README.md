@@ -9,11 +9,11 @@ This setup runs a local LLM server with CUDA support, integrated with MCP server
 ### What's Inside
 
 | Component | Description |
-|-----------|-------------|
+| ----------- | ------------- |
 | [docker-compose.yml](./docker-compose.yml) | Docker Compose configuration for llama.cpp server with CUDA |
 | `models/` | GGUF model files and multimodal projectors (mmproj) |
 | `mcp-services/` | MCP server implementations (e.g. web-search-mcp) |
-| `services/`| Other services. Example: [retry proxy](./services/openai-chat-retry-proxy/README.md) is an optional local gateway for streaming Copilot requests that could take a long time to start|
+| `services/` | Other services. Example: [retry proxy](./services/openai-chat-retry-proxy/README.md) is an optional local gateway for streaming Copilot requests that could take a long time to start |
 | `.config/` | MCP and UI configuration files |
 | `specifications/` | Feature specifications |
 
@@ -46,8 +46,8 @@ docker-compose up -d
 
 The server will be available at `http://localhost:41980` as both UI and completions endpoint.
 
-The OpenAI completion endpoint is also available at http://localhost:41980/v1/ - e.g. 
-http://localhost:41980/v1/models
+The OpenAI completion endpoint is also available at <http://localhost:41980/v1/> - e.g.
+<http://localhost:41980/v1/models>
 
 ### 3. Access the UI
 
@@ -75,7 +75,7 @@ See [docker-compose.yml](docker-compose.yml) for the full configuration.
 
 The default setup uses Qwen3.6-35B-A3B - a very practical model for local deployment as of late 2026.
 
-Edit the `command` section in [docker-compose.yml](docker-compose.yml) to use a different model. 
+Edit the `command` section in [docker-compose.yml](docker-compose.yml) to use a different model.
 
 Consider to keep alternative configurations tested - commented-out in the file.
 
@@ -83,10 +83,9 @@ Consider to keep alternative configurations tested - commented-out in the file.
 
 See individual folders in the `mcp-services` subfolder for documentation.
 
-Here is a useful example: 
+Here is a useful example:
 
--  Web search MCP server. **Documentation**: [mcp-services/web-search/README.md](mcp-services/web-search/README.md)
-
+- Web search MCP server. **Documentation**: [mcp-services/web-search/README.md](mcp-services/web-search/README.md)
 
 ## Contributing
 
@@ -103,5 +102,5 @@ This repository's original content is licensed under the [MIT License](./LICENSE
 Third-party software remains under its respective license:
 
 - **llama.cpp**: The `llama` service uses the `ghcr.io/ggml-org/llama.cpp:server-cuda` image, sourced from [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp). It is licensed under the [MIT License](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE).
-- **web-search-mcp**: The web-search service clones [mrkrsl/web-search-mcp](https://github.com/mrkrsl/web-search-mcp) during its Docker build and is licensed under its [MIT License](https://github.com/mrkrsl/web-search-mcp/blob/main/LICENSE).
+- **SearXNG**: The `searxng` service uses the `searxng/searxng` image from [searxng/searxng](https://github.com/searxng/searxng), licensed under AGPL-3.0. It is run unmodified, as a separate container.
 - **Other MCP servers, if any**: Their applicable license information is provided in the corresponding service subfolder.

@@ -1,30 +1,38 @@
 # Specification: get-web-search-summaries
 
-**Status**: Active
-**Service**: [web-search](..)
-**Source**: [http-mcp-server.mjs](../http-mcp-server.mjs) (line ~210)
+**ID**: WS-TOOL-2  
+**Status**: Active  
+**Request**: [US-WS-1](../product/README.md) · **Service**: [service.md](service.md)  
+**Source**: tool definition in [src/tools.mjs](../src/tools.mjs) (`get-web-search-summaries`); SearXNG client in [src/searxng.mjs](../src/searxng.mjs)
 
 ## Purpose
 
-Search the web and return only result snippets without following links or extracting full content. Lightweight alternative to `full-web-search`.
+Lightweight search: return titles, URLs and snippets only, without opening any result page. Cheapest option in time and context tokens.
 
 ## Parameters
 
-| Parameter | Type | Required | Default | Description |
-|-----------|------|----------|---------|-------------|
-| `query` | string | Yes | — | Search query to execute |
-| `limit` | number/string | No | 5 | Number of results to return (1-10) |
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `query` | string (required) | | Search query |
+| `limit` | number or numeric string | 5 | Results to return, 1 to 10 |
+| `timeRange` | `day`/`week`/`month`/`year` | none | Recency filter |
 
 ## Returns
 
-Text formatted with:
-- Search query and results count
-- Each result: title, URL, description (no full content)
+Text: header with count, then per result rank, title, URL, description. Trailing note lists unresponsive engines.
 
-## Testing State
+## Invariants and tests
 
-**Status**: No automated tests implemented yet — consider adding integration tests.
+| # | Invariant | Verified by |
+| --- | --- | --- |
+| 1 | Honors `limit`; results carry title, URL and snippet | [server.test.mjs](../test/server.test.mjs) "get-web-search-summaries: limit honoured…" |
+| 2 | Never fetches result pages | same test (asserts no hits on the fixture site) |
+| 3 | Duplicate URLs (trailing slash, fragment) are collapsed; non-http(s) and malformed rows are dropped | [searxng.test.mjs](../test/searxng.test.mjs) "ignores invalid time_range; de-duplicates…" |
+| 4 | Empty or malformed backend payload gives an empty list, not a crash | "empty / malformed payloads…" |
+| 5 | Backend errors map to clear messages (unreachable, 403 json disabled, 5xx, non-JSON, timeout) | "error mapping…" |
+| 6 | Query is sent URL-encoded with `format=json`, language and optional `time_range` | "sends q/format/language/time_range…" |
+| 7 | Live results are relevant and arrive in about 1 s | live: [smoke-live.mjs](../scripts/smoke-live.mjs) |
 
-**Narrative**: See [../../shared-testing-narrative.md](../../shared-testing-narrative.md) for the shared testing narrative.
+## Testing state and gaps
 
-**TODO**: Search engine cleanup (closeAll) runs in finally block — good practice.
+Covered as above. Not covered: very long queries and non-Latin queries (SearXNG handles encoding; low risk, untested). **TODO**: add one non-English query to the live smoke test if multilingual use matters.

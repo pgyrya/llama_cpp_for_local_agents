@@ -1,0 +1,21 @@
+{
+  "name": "web-search-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP server (Streamable HTTP) for web search via SearXNG and page content extraction",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "smoke": "node scripts/smoke-live.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@mozilla/readability": "0.6.0",
+    "linkedom": "0.18.15",
+    "zod": "4.6.7"
+  }
+}

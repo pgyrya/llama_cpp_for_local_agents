@@ -1,41 +1,47 @@
-# web-search-mcp (Docker)
+# web-search MCP service
 
-This folder builds a Docker image for the `web-search-mcp` project by cloning the
-upstream repository, installing dependencies (including Playwright browsers),
-and building the TypeScript source. The container adds a native Streamable HTTP layer to the MCP server that reuses the upstream search/content extraction code.
+A small MCP server (Streamable HTTP, port `5005`) that gives the llama.cpp web UI three tools: web search, search with page content, and single-page extraction. It has **no dependency on any third-party MCP project**: search is delegated to a self-hosted [SearXNG](https://docs.searxng.org/) container, and page text is fetched and extracted by this folder's own code.
 
-Build locally:
+- Why it exists / user story: [product/README.md](product/README.md)
+- Service specification (design decisions, safety invariants, known limitations): [specifications/service.md](specifications/service.md)
+- Tool specifications and testing state: [specifications/README.md](specifications/README.md)
+- Open issues and ideas: [TODO.md](TODO.md)
+
+## Run
+
+From the repository root (this starts only the two search services and leaves the `llama` service alone):
 
 ```bash
-docker compose build web-search-mcp
+docker compose up -d --build searxng web-search-mcp
 ```
 
-Run the service:
+Endpoint for llama.cpp's MCP Servers tab (Streamable HTTP, not WebSocket): `http://localhost:5005/mcp` (also reachable from other machines via the host IP). The UI entry lives in [.config/ui-config.json](../../.config/ui-config.json).
 
-```bash
-docker compose up -d web-search-mcp
-```
+SearXNG is published on `127.0.0.1:8888` only. Set `SEARXNG_SECRET` in a `.env` file next to `docker-compose.yml` to replace the placeholder secret. Design decisions and known limitations are in [specifications/service.md](specifications/service.md).
+
+## Configuration
+
+All settings are environment variables with defaults; they are listed in one place, [src/config.mjs](src/config.mjs) (set them under `web-search-mcp.environment` in [docker-compose.yml](../../docker-compose.yml)). SearXNG's own settings (engines, timeouts, output formats) are in [searxng/settings.yml](searxng/settings.yml).
+
+## Layout
+
+| Path | Contents |
+| ---- | ---- |
+| [src/server.mjs](src/server.mjs) | HTTP transport: sessions, CORS, `/health`, idle-session reaping |
+| [src/tools.mjs](src/tools.mjs) | The three tool definitions and the fetch concurrency gate |
+| [src/searxng.mjs](src/searxng.mjs) | SearXNG JSON client |
+| [src/http-fetch.mjs](src/http-fetch.mjs), [src/ssrf.mjs](src/ssrf.mjs) | Guarded page download (redirects, size/time caps, private-address blocking) |
+| [src/extract.mjs](src/extract.mjs) | HTML to readable text (Readability + fallback) |
+| [src/params.mjs](src/params.mjs), [src/format.mjs](src/format.mjs) | Argument normalisation; result text formatting |
+| [test/](test) | Hermetic automated tests (no internet needed) |
+| [scripts/smoke-live.mjs](scripts/smoke-live.mjs) | Live check against the running stack |
 
 ## Testing
 
-No automated tests implemented yet - this has been tested manually in llama.cpp UI.
+```bash
+npm ci
+npm test            # hermetic: fake SearXNG + local fixture website, real MCP client over HTTP
+npm run smoke       # live: needs the stack running and internet access
+```
 
-The service exposes a streaming HTTP endpoint on port `5005` that proxies a single
-MCP endpoint for llama.cpp. Use:
-
-- http://localhost:5005/mcp
-
-Because the Compose service publishes `0.0.0.0:5005:5005`, the same endpoint is
-also reachable from outside localhost through your host IP, for example:
-
-- http://localhost:5005/mcp
-
-For llama.cpp's MCP Servers tab, use the Streamable HTTP URL above rather than a
-WebSocket URL.
-
-Environment variables you may set in `docker-compose.yml` or the environment:
-- `MCP_HOST` (default: `0.0.0.0`)
-- `MCP_PORT` (default: `5005`)
-- `BROWSER_HEADLESS` (default: true)
-- `MAX_BROWSERS` (default: 2)
-- `DEFAULT_TIMEOUT` (ms)
+What each test file covers, and the gaps that remain, is recorded in the [testing strategy](specifications/README.md#testing-strategy).
